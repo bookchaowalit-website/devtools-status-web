@@ -8,16 +8,17 @@ Last reviewed: 2026-11-28 · commit `1cccb9d`
 
 ```mermaid
 flowchart LR
-  OWNER["owner แก้ lib/status.ts (SAMPLE + updatedAt)"] --> TEST["tests/status.test.ts pin fingerprint: แก้ค่าโดยไม่เปลี่ยน updatedAt = test fail"]
-  TEST --> MAIN["push main + CI"]
-  MAIN --> DEPLOY["Vercel Git deploy (PRODUCT.md: เชื่อมแล้ว)"]
+  OWNER["owner แก้ lib/status.ts (SAMPLE + updatedAt)"] --> TEST["ต้องแก้ค่าที่เทสต์ pin ด้วย: tests/status.test.ts (fingerprint + updatedAt) และ tests/home.test.tsx (ข้อความ Updated + datetime)"]
+  TEST --> MAIN["push main"]
+  MAIN --> CI["GitHub Actions CI (แยกเส้นทาง)"]
+  MAIN --> DEPLOY["Vercel Git deploy ตอน push (PRODUCT.md: เชื่อมแล้ว) ไม่รอ CI [ต้องยืนยัน: ไม่มี gate ใน repo]"]
   VISITOR["ผู้เยี่ยมชม"] --> PAGE["/ : ตารางบริการ, สรุป operational, incident log ว่าง, advisory ตัวอย่าง"]
   PAGE --> SAMPLE[("SAMPLE ใน lib/status.ts (ไม่มี live probe)")]
-  AGENT["MCP client"] --> MCP["POST /api/mcp : get_all, get_by_id, search"]
+  AGENT["MCP client"] --> MCP["POST /api/mcp : method tools/list, tools/call; tool (params.name) = get_all, get_by_id, search"]
   MCP --> SAMPLE
   MCP -->|"tool/method ไม่รู้จัก, id ไม่มี, query ไม่ใช่ string"| ERR["JSON-RPC error 400"]
   MCP -->|"JSON เสีย"| PERR["Parse error 400"]
-  PAGE -->|"error ฝั่ง browser/server"| SENTRY["Sentry (errors only, scrub PII) ถ้ามี DSN"]
+  PAGE -->|"error ฝั่ง browser/server"| SENTRY["Sentry ถ้ามี DSN: ตัด request/user/breadcrumbs/extra ก่อนส่ง (errors only)"]
   VISITOR --> MORE["/more-projects : redirect ถาวรไป bookchaowalit.com"]
 ```
 
